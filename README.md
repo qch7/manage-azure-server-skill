@@ -107,6 +107,7 @@ python scripts/az_ops.py --server home monitoring inspect
 | [references/azure-networking.md](skill/manage-azure-server/references/azure-networking.md) | NSG、路由、出站访问 |
 | [references/azure-monitoring.md](skill/manage-azure-server/references/azure-monitoring.md) | 指标查询、操作组、告警计划 |
 | [references/disk-monitoring.md](skill/manage-azure-server/references/disk-monitoring.md) | AMA + DCR 磁盘监控方案 |
+| [references/troubleshooting.md](skill/manage-azure-server/references/troubleshooting.md) | Windows 本机已知问题与处理 |
 | [references/sources.md](skill/manage-azure-server/references/sources.md) | 官方资料与未验证项 |
 | [scripts/](skill/manage-azure-server/scripts/az_ops.py) | 配置、只读查询、告警计划/执行脚本 |
 | [tests/](skill/manage-azure-server/tests/test_azure_scripts.py) | 使用合成数据和模拟 `az` 的离线测试 |

@@ -27,6 +27,7 @@ SSH 处理实例内操作，Azure CLI（`az`）处理云端资源。云端查询
 | 端口、NIC、NSG、路由、出站访问 | [azure-networking.md](references/azure-networking.md)；`network` |
 | 指标、操作组、告警与新数据验收 | [azure-monitoring.md](references/azure-monitoring.md)；`monitoring` |
 | 磁盘容量监控部署、修复与告警 | [disk-monitoring.md](references/disk-monitoring.md) |
+| Windows 本机已知问题（登录报 NoNetwork、PATH、`az.cmd` 参数、无效 JSON） | [troubleshooting.md](references/troubleshooting.md) |
 | 官方资料与离线验证 | [sources.md](references/sources.md) |
 
 在 skill 目录使用选定的 Python 3.10+（仅标准库）：

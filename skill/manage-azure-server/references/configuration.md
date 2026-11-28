@@ -111,7 +111,7 @@ Remove-Item .\AzureCLI.msi
 
 ZIP 包：从 `https://azcliprod.blob.core.windows.net/zip/azure-cli-<version>-x64.zip` 下载（版本见官方发行说明）到**专用的空目录**，解压到用户指定位置，用 `<目录>\bin\az.cmd` 调用。需要装到非系统盘或没有管理员权限时优先用它。不加 PATH 时，把 `az.cmd` 的绝对路径记入 `runtimes.json` 的 `az_cli`，脚本会按该路径调用。
 
-通用注意：
+通用注意（安装后找不到 `az`、`runtimes.json` 写错、登录报 NoNetwork 等见 [troubleshooting.md](troubleshooting.md)）：
 
 - 安装后必须**关闭并重开终端**，否则 PATH 未刷新；当前会话里找不到 `az` 不代表安装失败，先到默认路径核对。
 - 无论装在哪个盘，登录令牌缓存和 CLI 扩展都在用户目录 `.azure\`（`msal_token_cache`、`cliextensions`）。不建议为此设置全局 `AZURE_CONFIG_DIR`，它会影响用户所有的 az 使用。

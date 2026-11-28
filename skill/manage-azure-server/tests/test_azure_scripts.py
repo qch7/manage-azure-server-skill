@@ -94,6 +94,22 @@ class SupportTests(unittest.TestCase):
         self.assertIn("[redacted]", S.scrub_text("https://x?sig=SECRET&sv=1"))
         self.assertEqual(S.scrub_data({"adminPassword": "p", "name": "n"}), {"adminPassword": "[redacted]", "name": "n"})
 
+    def test_find_az_uses_runtimes_and_warns_on_invalid_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake = Path(d) / "az.cmd"
+            fake.write_text("")
+            runtimes = Path(d) / "runtimes.json"
+            runtimes.write_text(json.dumps({"version": 1, "az_cli": str(fake)}))
+            with mock.patch.dict("os.environ", {}, clear=False):
+                import os
+                os.environ.pop("AZURE_SERVER_AZ", None)
+                self.assertEqual(S.find_az(Path(d)), str(fake))
+                runtimes.write_text('{"az_cli": "C:\\Program Files\\x"}')   # invalid escape, as hand-written on Windows
+                err = io.StringIO()
+                with mock.patch.object(S.shutil, "which", return_value="PATH-az"), mock.patch.object(sys, "stderr", err):
+                    self.assertEqual(S.find_az(Path(d)), "PATH-az")
+                self.assertIn("warning", err.getvalue())
+
     def test_classify(self):
         self.assertEqual(S.classify("Please run 'az login' to setup account."), "auth")
         self.assertEqual(S.classify("(AuthorizationFailed) The client does not have authorization"), "authz")

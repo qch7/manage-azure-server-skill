@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -143,7 +144,9 @@ def find_az(config_dir: Path | None = None) -> str | None:
         if runtimes.is_file():
             try:
                 recorded = json.loads(runtimes.read_text(encoding="utf-8")).get("az_cli")
-            except (OSError, ValueError):
+            except (OSError, ValueError, AttributeError):
+                print(f"warning: ignoring unreadable {runtimes}; regenerate it with json.dumps "
+                      "(see references/troubleshooting.md)", file=sys.stderr)
                 recorded = None
             if recorded and Path(recorded).is_file():
                 return recorded
