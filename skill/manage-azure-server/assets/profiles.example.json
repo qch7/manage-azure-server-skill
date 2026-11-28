@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "profiles": {
+    "home": {
+      "ssh": {
+        "host": "<confirmed-host>",
+        "port": 22,
+        "user": "<confirmed-user>",
+        "key_path": "<confirmed-native-absolute-key-path>",
+        "key_path_confirmed_at": "<actual-confirmation-time-with-timezone>"
+      },
+      "azure": {
+        "subscription_id": "<confirmed-subscription-guid>",
+        "tenant_id": "<confirmed-tenant-guid>",
+        "cloud": "AzureCloud",
+        "resource_group": "<confirmed-resource-group>",
+        "vm_name": "<confirmed-vm-name>",
+        "auth_mode": "user",
+        "confirmed_at": "<actual-confirmation-time-with-timezone>"
+      }
+    }
+  }
+}

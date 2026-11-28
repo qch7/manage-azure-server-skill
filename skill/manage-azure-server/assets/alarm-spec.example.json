@@ -1,0 +1,18 @@
+{
+  "display_name": "example-disk-used-warning",
+  "namespace": "azure.vm.linux.guestmetrics",
+  "metric": "<verified-metric-name-from-list-definitions>",
+  "aggregation": "avg",
+  "operator": ">=",
+  "threshold": 85,
+  "window_size": "15m",
+  "evaluation_frequency": "5m",
+  "severity": 2,
+  "action_group_id": "/subscriptions/<SUBSCRIPTION_GUID>/resourceGroups/<RESOURCE_GROUP>/providers/microsoft.insights/actionGroups/<ACTION_GROUP_NAME>",
+  "dimensions": [
+    {"name": "<verified-dimension-name>", "operator": "includes", "values": ["/"]}
+  ],
+  "description": "Filesystem usage remains high on the bound VM",
+  "enabled": true,
+  "auto_mitigate": true
+}

@@ -1,0 +1,1 @@
+# 本包仅使用 Python 标准库与本机 Azure CLI；Azure CLI 按 references/configuration.md 独立安装。
