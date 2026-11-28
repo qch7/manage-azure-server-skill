@@ -85,13 +85,39 @@ python scripts/server_config.py --config <absolute-profiles.json> upsert --serve
 2. 明确询问是否执行该方案。提出方案不修改环境；登录缺失另行列出，不作为省略方案的理由。
 3. 获确认后由 Agent 安装并验证；已有同一具体安装授权则直接执行。未确认时暂停安装，继续其他独立检查，并保留安装问题供用户决定。仅要求安装/更新 skill 文件不等于授权安装运行环境。
 
-Windows 官方安装方式（64-bit 默认，安装后需重开终端）：
+### 安装方式选择（Windows）
+
+安装方案里必须写明所选方式、安装位置和是否修改 PATH。用户未指定时默认 winget。
+
+| 方式 | 位置 | PATH | 管理员 | 升级 |
+| --- | --- | --- | --- | --- |
+| **winget（默认）** | 安装包默认位置（通常 `C:\Program Files\Microsoft SDKs\Azure\CLI2`），默认 64 位 | 安装器自动加入 | 可能弹 UAC | `az upgrade` 或 `winget upgrade --exact --id Microsoft.AzureCLI` |
+| MSI | 同上；官方未文档化自定义目录，向导中可改的路径需实际验证 | 自动 | 需要 | 重新运行 MSI 即覆盖 |
+| ZIP（官方预览，仅 64 位） | 解压到用户指定的任意目录 | 默认不改，由用户决定是否把 `<目录>\bin` 加入用户 PATH | 不需要 | 删除旧目录，解压新版到同一位置 |
 
 ```powershell
+# 默认：winget，最新版，64 位
 winget install --exact --id Microsoft.AzureCLI
+# 指定版本时追加 --version <version>
 ```
 
-无 winget 时使用 MSI（`https://aka.ms/installazurecliwindowsx64`）。无管理员权限可用官方 ZIP 包（预览）。升级用 `az upgrade`，它默认会同时升级已安装扩展，执行前须经确认。Linux/macOS 按[官方安装页](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)选择包管理器。安装后分别验证 CLI 版本、登录身份和资源权限，随后进入 [认证检查](azure-authentication.md)，不把认证缺失当作任务终点。
+```powershell
+# MSI（64 位）；需要管理员权限
+$ProgressPreference = 'SilentlyContinue'
+Invoke-WebRequest -Uri https://aka.ms/installazurecliwindowsx64 -OutFile .\AzureCLI.msi
+Start-Process msiexec.exe -Wait -ArgumentList '/I', 'AzureCLI.msi', '/quiet'
+Remove-Item .\AzureCLI.msi
+```
+
+ZIP 包：从 `https://azcliprod.blob.core.windows.net/zip/azure-cli-<version>-x64.zip` 下载（版本见官方发行说明）到**专用的空目录**，解压到用户指定位置，用 `<目录>\bin\az.cmd` 调用。需要装到非系统盘或没有管理员权限时优先用它。不加 PATH 时，把 `az.cmd` 的绝对路径记入 `runtimes.json` 的 `az_cli`，脚本会按该路径调用。
+
+通用注意：
+
+- 安装后必须**关闭并重开终端**，否则 PATH 未刷新；当前会话里找不到 `az` 不代表安装失败，先到默认路径核对。
+- 无论装在哪个盘，登录令牌缓存和 CLI 扩展都在用户目录 `.azure\`（`msal_token_cache`、`cliextensions`）。不建议为此设置全局 `AZURE_CONFIG_DIR`，它会影响用户所有的 az 使用。
+- 代理环境需放行 `https://aka.ms/` 与 `https://azcliprod.blob.core.windows.net/`。
+- 升级会同时升级已安装扩展，执行前须经确认；32 位旧版升级到 64 位后扩展需重装。
+- 安装完成后记录实际路径与版本到 `runtimes.json`，再用 `az version` 验收；随后进入 [认证检查](azure-authentication.md)，不把认证缺失当作任务终点。Linux/macOS 按[官方安装页](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)选择包管理器。
 
 ## SSH 与文件传输
 
