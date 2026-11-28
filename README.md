@@ -20,6 +20,10 @@ A reusable agent skill for Azure Linux VM management: explicit local SSH/Azure p
 
 完整 Agent 指令见 [SKILL.md](skill/manage-azure-server/SKILL.md)。脚本只覆盖文档中列明的操作；其他 Azure 操作由 Agent 在用户授权范围内调用官方 `az`。安装 skill 不会自动安装依赖、登录 Azure、连接服务器或创建云资源。
 
+## 验证状态
+
+已在真实订阅（全球云、一台 Ubuntu 24.04 ARM64 VM、Windows 11 本机）上跑通：登录与订阅绑定检查、盘点、网络（有效 NSG 与路由）、指标查询、行动组创建，以及“计划 → 确认 → 创建 → 回读”的指标告警流程（平台指标，邮件通知经用户确认可用）。尚未在真实环境验证：访客指标（AMA + DCR）部署与告警、邮件以外的通知渠道、中国区/政府云、Linux/macOS 本机。详见 [sources.md](skill/manage-azure-server/references/sources.md#验证状态)。
+
 ## 环境要求
 
 | 用途 | 要求 |

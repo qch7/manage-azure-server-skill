@@ -36,11 +36,12 @@ python scripts/server_config.py --help
 - 通过 Run Command 读取主机密钥指纹（`@文件` 方式传入脚本）；
 - `az_ops.py` 的 `monitoring inspect`（DCR 段需扩展，缺失时报 `missing_command`）与 `monitoring query`（平台指标 `Percentage CPU`）；
 - `az_alerts.py` 的完整流程，使用**平台指标** `Available Memory Percentage`：`plan-alarm` 预检（行动组不存在时拦截且不写计划）→ `apply-alarm` 创建 → 回读核对 → 重复执行返回 `already_applied` 而不重复创建，并用 `az monitor metrics alert list` 独立回读一致；
-- 通过 `az monitor action-group create` 创建带邮件接收者的行动组。
+- 通过 `az monitor action-group create` 创建带邮件接收者的行动组；
+- 邮件通知：用户反馈该行动组的告警通知可用（仅一个邮件接收者、一个邮箱服务商的结果，由用户在自己的邮箱确认，Agent 未发送测试通知）。短信、Webhook 等其他接收者类型未验证。
 
 **尚未在真实环境验证**，首次使用时按“先读后改”核对：
 
-- 告警**通知是否真正送达**：行动组与规则的配置已回读，但没有发送过测试通知，邮件接收者的确认/订阅机制以 Azure 实际发出的邮件为准；
+- 邮件以外的通知渠道（短信、Webhook、语音）的送达，以及告警**真实触发**（指标越过阈值）时的通知内容；
 - `az_ops.py` 的 `monitoring inspect` / `query` 在已部署访客监控（AMA + DCR）的 VM 上的输出；
 - `az_alerts.py` 对**访客指标**命名空间（含点号和空格的指标名）拼接 `--condition` 的行为，以及带 `dimensions` 过滤的规则；
 - 数据收集规则中 `azureMonitorMetrics` 目的地与访客指标的确切名称（预览功能）；
