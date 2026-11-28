@@ -14,7 +14,7 @@ from pathlib import Path
 import az_support as S
 import server_config as C
 
-MAX_DISKS, MAX_NICS, MAX_RULES, MAX_POINTS = 20, 8, 200, 2500
+MAX_DISKS, MAX_NICS, MAX_RULES, MAX_POINTS, MAX_LIST = 20, 8, 200, 2500, 5
 INTERVALS = {"PT1M", "PT5M", "PT15M", "PT30M", "PT1H"}
 AGGREGATIONS = {"Average", "Minimum", "Maximum", "Total", "Count"}
 METRIC_RE = re.compile(r"^[A-Za-z0-9_./ -]{1,128}%?[A-Za-z0-9_./ -]{0,128}$")
@@ -54,7 +54,11 @@ def _rule(rule: dict) -> dict:
     keys = ("name", "priority", "direction", "access", "protocol", "sourceAddressPrefix", "sourceAddressPrefixes",
             "sourcePortRange", "destinationAddressPrefix", "destinationAddressPrefixes", "destinationPortRange",
             "destinationPortRanges", "sourceApplicationSecurityGroups", "destinationApplicationSecurityGroups")
-    return {k: rule[k] for k in keys if rule.get(k) not in (None, [], "")}
+    out = {k: rule[k] for k in keys if rule.get(k) not in (None, [], "")}
+    for k, v in out.items():   # service tags expand to long prefix lists; keep the evidence readable
+        if isinstance(v, list) and len(v) > MAX_LIST:
+            out[k] = v[:MAX_LIST] + [f"...(+{len(v) - MAX_LIST} more)"]
+    return out
 
 
 def _short(resource_id: str | None) -> str | None:
@@ -107,7 +111,7 @@ def cmd_inventory(ctx: Ctx, _args) -> int:
             continue
         d = ctx.call("disks", ["disk", "show", "--ids", did])
         if d:
-            data["disks"].append({"name": d.get("name"), "size_gb": d.get("diskSizeGb"), "sku": (d.get("sku") or {}).get("name"),
+            data["disks"].append({"name": d.get("name"), "size_gb": d.get("diskSizeGb", d.get("diskSizeGB")), "sku": (d.get("sku") or {}).get("name"),
                                   "state": d.get("diskState"), "tier": d.get("tier"),
                                   "encryption": (d.get("encryption") or {}).get("type"),
                                   "managed_by_vm": _short(d.get("managedBy")) == ctx.vm})
@@ -179,8 +183,11 @@ def cmd_network(ctx: Ctx, _args) -> int:
             routes = ctx.call("effective_routes", ["network", "nic", "show-effective-route-table", "-g", ctx.rg, "-n", nic["name"]], timeout=180)
             if routes is not None:
                 rv = routes.get("value", routes) if isinstance(routes, dict) else routes
+                # Azure adds ~100 system blackhole routes (nextHopType None); count them, list the real ones.
+                real = [r for r in rv if r.get("nextHopType") != "None"]
                 entry["effective_routes"] = [{k: r.get(k) for k in ("source", "state", "addressPrefix", "nextHopType", "nextHopIpAddress")}
-                                             for r in rv][:MAX_RULES]
+                                             for r in real][:MAX_RULES]
+                entry["blackhole_routes"] = len(rv) - len(real)
         else:
             ctx.coverage["effective_nsg"] = ctx.coverage.get("effective_nsg", "skipped: VM not running")
         out["nics"].append(entry)
