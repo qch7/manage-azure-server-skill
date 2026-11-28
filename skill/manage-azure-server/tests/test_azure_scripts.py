@@ -114,6 +114,8 @@ class SupportTests(unittest.TestCase):
         self.assertEqual(S.classify("Please run 'az login' to setup account."), "auth")
         self.assertEqual(S.classify("(AuthorizationFailed) The client does not have authorization"), "authz")
         self.assertEqual(S.classify("(ResourceNotFound) not there"), "not_found")
+        self.assertEqual(S.classify("ERROR: 'data-collection' is misspelled or not recognized by the system."),
+                         "missing_command")
 
 
 def fake_az(table):

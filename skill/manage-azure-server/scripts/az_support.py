@@ -131,7 +131,13 @@ def classify(stderr: str) -> str:
         return "authz"
     if "resourcenotfound" in low or "was not found" in low or "could not be found" in low or "notfound" in low:
         return "not_found"
+    if "misspelled or not recognized" in low or "is not in the" in low and "command group" in low:
+        return "missing_command"   # usually a CLI extension that is not installed (dynamic install is disabled)
     return "error"
+
+
+MISSING_COMMAND_HINT = (" [hint: the command group likely belongs to an Azure CLI extension that is not installed; "
+                        "dynamic install is disabled on purpose, see references/configuration.md]")
 
 
 def find_az(config_dir: Path | None = None) -> str | None:
@@ -172,8 +178,9 @@ def run_az(az: str, args: list[str], *, write: bool = False, timeout: int = 60) 
     except OSError as exc:
         return AzResult(False, kind="exec", message=scrub_text(str(exc)))
     if proc.returncode != 0:
-        return AzResult(False, kind=classify(proc.stderr), message=scrub_text(proc.stderr),
-                        returncode=proc.returncode)
+        kind = classify(proc.stderr)
+        message = scrub_text(proc.stderr) + (MISSING_COMMAND_HINT if kind == "missing_command" else "")
+        return AzResult(False, kind=kind, message=message, returncode=proc.returncode)
     out = proc.stdout.strip()
     if not out:
         return AzResult(True, data=None, returncode=0)

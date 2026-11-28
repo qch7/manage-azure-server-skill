@@ -13,7 +13,9 @@ python scripts/az_ops.py --server home monitoring query --metric "Percentage CPU
 
 指标、告警、操作组可分属不同资源组，使用配置中的 `alert_resource_group` 与 `action_group_id`；不设置则默认使用 VM 所在资源组。
 
-Azure 平台指标（`Microsoft.Compute/virtualMachines`）覆盖 CPU、网络、磁盘 I/O 与 IOPS 等主机侧数据，**不含文件系统空间、inode 与内存使用率**，这些需要 [访客指标采集](disk-monitoring.md)。VM 运行、指标存在和告警正常都不能单独证明应用健康或通知已到达。
+Azure 平台指标（`Microsoft.Compute/virtualMachines`）覆盖 CPU、网络、磁盘 I/O 与 IOPS、磁盘带宽/IOPS 占用率，以及 `Available Memory Bytes` / `Available Memory Percentage`（可用内存，已在真实 VM 上确认存在，具体规格以 `list-definitions` 为准）；B 系列还有 `CPU Credits Remaining/Consumed`。**不含文件系统空间与 inode**，这些需要 [访客指标采集](disk-monitoring.md)。可用平台指标足以先做 CPU、内存、积分和磁盘 I/O 告警，无需部署代理。VM 运行、指标存在和告警正常都不能单独证明应用健康或通知已到达。
+
+`inspect` 的 `dcr_associations` 需要 CLI 扩展 `monitor-control-service`；未安装时该段报 `missing_command` 并整体返回 `partial`，其余段落不受影响。安装扩展是本机变更，须先征得用户同意（见 [configuration.md](configuration.md)）。
 
 ## 云端准备
 
