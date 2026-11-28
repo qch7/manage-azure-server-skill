@@ -26,11 +26,21 @@ python scripts/server_config.py --help
 
 测试使用合成配置和模拟的 `az` 调用，不连接真实 Azure 或 SSH，也不需要安装 Azure CLI。离线通过不能代替真实订阅中的登录、权限、数据收集部署、云端新数据与通知投递验收。
 
-## 尚未在真实环境验证的部分
+## 验证状态
 
-这些点来自官方文档，但本包未在真实订阅中跑过，首次使用时按“先读后改”核对：
+**已在真实环境运行过**（Azure CLI 2.93.0，Windows 11，全球云 `AzureCloud`，一台 Ubuntu 24.04 ARM64 VM；2026-11）：
 
-- `az_ops.py` 对有效 NSG、有效路由、DCR 关联的输出字段映射；
+- `server_config.py` 的配置写入与校验；
+- `az_ops.py` 的 `verify-auth`、`inventory`、`network`（含有效 NSG 与有效路由）；
+- 非交互 SSH（`StrictHostKeyChecking=yes`）的只读系统检查；
+- 通过 Run Command 读取主机密钥指纹（`@文件` 方式传入脚本）。
+
+**尚未在真实环境验证**，首次使用时按“先读后改”核对：
+
+- `az_ops.py` 的 `monitoring inspect` / `monitoring query` 在已部署监控的 VM 上的输出；
+- `az_alerts.py` 的 `plan-alarm` / `apply-alarm` 对真实订阅的创建与回读，尤其是访客指标命名空间（含点号和空格的指标名）拼接 `--condition` 的行为；
 - 数据收集规则中 `azureMonitorMetrics` 目的地与访客指标的确切名称（预览功能）；
-- `az_alerts.py` 对访客指标命名空间（含点号和空格的指标名）拼接 `--condition` 的行为；
-- 中国区（世纪互联）与政府云的端点、可用功能差异。
+- Linux x64、中国区（世纪互联）与政府云，以及 Entra SSH 登录流程；
+- macOS/Linux 作为本机的运行情况（仅 Windows 本机实测，其余由 CI 的离线测试覆盖）。
+
+遇到与文档不符的行为，请带脱敏的最小复现提 issue。

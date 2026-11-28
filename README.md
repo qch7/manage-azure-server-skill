@@ -1,10 +1,13 @@
 # Azure Server Management Skill
 
+[![Validate](https://github.com/qch7/manage-azure-server-skill/actions/workflows/validate.yml/badge.svg)](https://github.com/qch7/manage-azure-server-skill/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 面向 Codex / Claude Code 等支持 `SKILL.md` 的 Agent 的 Azure Linux 虚拟机管理 skill。通过 SSH 或 Microsoft Entra 登录维护实例，通过官方 Azure CLI（`az`）查询和管理云资源，并提供网络排障、指标告警与磁盘容量监控的流程指引。
 
 A reusable agent skill for Azure Linux VM management: explicit local SSH/Azure profiles, read-only resource inspection through the official `az` CLI, a reviewed create-only metric-alert workflow, and disk-monitoring guidance. User-specific connection details and credentials stay outside the repository.
 
-本 skill 的流程与原则参考同作者的 Oracle 服务器管理 skill（先查询后变更、变更需确认、计划/回读、状态目录与配置隔离），云端工具换为 Azure CLI。
+流程与原则参考 [manage-oracle-server-skill](https://github.com/qch7/manage-oracle-server-skill)（先查询后变更、变更需确认、计划/回读、状态目录与配置隔离），云端工具换为 Azure CLI。
 
 ## 功能
 

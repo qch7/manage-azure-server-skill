@@ -43,7 +43,7 @@
   az account list --query "[].{name:name,id:id,tenantId:tenantId,state:state}" -o table
   ```
 
-- 不要靠 `environmentName` 判断云环境（部分版本该字段为空）；用 `az cloud show --query name -o tsv`（`verify-auth` 已这样做）。区域为 `japaneast` 等全球区域时是 `AzureCloud`，中国区为 `chinaeast*`/`chinanorth*`。
+- 不要靠 `environmentName` 判断云环境（部分版本该字段为空）；用 `az cloud show --query name -o tsv`（`verify-auth` 已这样做）。区域名也能辅助判断：全球区域（如 `eastus`、`westeurope`）属于 `AzureCloud`，中国区为 `chinaeast*`/`chinanorth*`。
 
 ## 5. 命令行参数里的分号让 `az` 失败（Git Bash → `az.cmd`）
 
@@ -78,4 +78,4 @@ Run Command 以 root 在 VM 内执行，属于需要用户确认的操作；先�
 
 - Git Bash 的 `ls -l` 对 NTFS 上的私钥文件显示的权限位（如 `-rw-r--r--`）不反映 Windows ACL，不能据此判断“权限过宽”；以 OpenSSH 实际是否报 `UNPROTECTED PRIVATE KEY FILE` 为准，出现时让用户决定如何修改 ACL，Agent 不擅自改。
 - Agent 会话与用户终端的环境变量（代理、PATH）可能不同；凡是“我这边可以、用户那边不行”的问题，先比较两边环境。
-- 学生订阅（Azure for Students）等订阅类型可能限制区域、规格或服务；`AuthorizationFailed` 或 `RequestDisallowedByPolicy` 不通过扩大权限绕过。
+- 学生、试用等订阅类型可能限制区域、规格或服务；`AuthorizationFailed` 或 `RequestDisallowedByPolicy` 不通过扩大权限绕过。
